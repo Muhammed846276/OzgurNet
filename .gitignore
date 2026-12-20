@@ -21,12 +21,5 @@ electron/stage-win/
 electron/installer/payload.tar.gz
 electron/installer/pkg-cache/
 
-# Swift / Xcode
-.build/
-.swiftpm/
-ios/OzgurNet.xcodeproj/project.xcworkspace/
-ios/OzgurNet.xcodeproj/xcuserdata/
-ios/DerivedData/
-
 # OzgurNet runtime state
 proxy-backup.json

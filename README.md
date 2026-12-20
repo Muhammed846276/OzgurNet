@@ -1,6 +1,6 @@
 # ÖzgürNet
 
-Android, Windows, macOS, Linux ve iOS için tek dokunuşlu, sunucusuz DPI-bypass uygulaması. Uzak sunucu yok; trafik cihazın içindeki yerel proxy'den geçer ve ilk paket parçalara bölünerek basit DPI engelleri zorlaştırılır.
+Android, Windows, macOS ve Linux için tek dokunuşlu, sunucusuz DPI-bypass uygulaması. Uzak sunucu yok; trafik cihazın içindeki yerel proxy'den geçer ve ilk paket parçalara bölünerek basit DPI engelleri zorlaştırılır.
 
 > Yalnızca yasal ve meşru kullanım içindir. IP gizlemez, anonymizer değildir.
 
@@ -19,20 +19,9 @@ Android, Windows, macOS, Linux ve iOS için tek dokunuşlu, sunucusuz DPI-bypass
 
 Açıldığında Android'dekiyle aynı arayüz gelir: büyük **AÇ / KAPAT** düğmesi. Terminal, komut veya ayar yok. KAPAT eski proxy ayarını geri yükler.
 
-## iOS
-`ios/` klasöründe tam SwiftUI + Network Extension uygulama kaynağı var. iOS'ta sistem geneli VPN çalıştırmak için Apple imzası zorunludur; bu yüzden imzalı `.ipa` buradan üretilemez. Mac'te:
-
-```bash
-cd ios
-TEAM_ID=ABCDE12345 ./build.sh
-```
-
-İmzalı IPA'yı otomatik derleyip release'e yükleyen GitHub Actions workflow'u da var: bkz. [`ios/GITHUB_ACTIONS.md`](ios/GITHUB_ACTIONS.md). Apple imza secret'ları girildiğinde **Actions → Build iOS IPA** ile çalıştırılır.
-
 ## Kaynaklar
 - `android/` — Android VpnService uygulaması
 - `electron/` — Windows / macOS / Linux masaüstü uygulaması (gerçek pencere, terminal yok)
-- `ios/` — iOS uygulama kaynağı
 - `releases/` — derlenmiş dosyalar
 
 ## Lisans
