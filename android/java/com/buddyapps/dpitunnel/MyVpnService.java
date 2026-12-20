@@ -42,14 +42,11 @@ public class MyVpnService extends VpnService {
 
             Builder b = new Builder();
             b.setSession("ÖzgürNet");
-            b.addAddress("10.1.10.1", 32);
-            // Only route our VPN subnet into the tunnel (not all internet).
-            // This avoids blackholing UDP/game traffic (e.g. Roblox) while the
-            // system-wide HTTP proxy below still applies to apps that use it.
-            b.addRoute("10.1.10.1", 32);
+            // No hardcoded VPN subnet/route/MTU: the same setup must work on
+            // every device. The system-wide HTTP proxy below is what routes
+            // traffic through the local proxy.
             // Do NOT set VPN DNS servers: leave DNS to the system (including
             // Private DNS/DoT) so "Özel DNS" doesn't break connectivity.
-            b.setMtu(1500);
             b.setBlocking(false);
             // Route HTTP/HTTPS through our local desync proxy (VPN mode)
             b.setHttpProxy(ProxyInfo.buildDirectProxy("127.0.0.1", port));

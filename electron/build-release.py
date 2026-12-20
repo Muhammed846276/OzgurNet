@@ -62,6 +62,7 @@ def build_deb(linux_app: Path, out: Path):
             "Priority: optional\n"
             "Architecture: amd64\n"
             "Maintainer: OzgurNet <ozgurnet@example.com>\n"
+            "Depends: libc6 (>= 2.14), libgcc-s1, libgtk-3-0 | libgtk-3-0t64, libnss3, libasound2 | libasound2t64, libxss1, libxtst6, libdrm2, libgbm1, libxkbcommon0\n"
             "Description: One-tap local DPI bypass proxy\n"
             "  ÖzgürNet, sunucusuz yerel DPI-bypass proxy uygulamasıdır.\n",
             encoding="utf-8",
