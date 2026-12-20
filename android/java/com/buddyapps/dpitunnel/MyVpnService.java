@@ -42,9 +42,11 @@ public class MyVpnService extends VpnService {
 
             Builder b = new Builder();
             b.setSession("ÖzgürNet");
-            // No hardcoded VPN subnet/route/MTU: the same setup must work on
-            // every device. The system-wide HTTP proxy below is what routes
-            // traffic through the local proxy.
+            // establish() requires at least one VPN address.
+            b.addAddress("10.1.10.1", 32);
+            // No hardcoded route/MTU: the same setup must work on every device.
+            // The system-wide HTTP proxy below is what routes traffic
+            // through the local proxy.
             // Do NOT set VPN DNS servers: leave DNS to the system (including
             // Private DNS/DoT) so "Özel DNS" doesn't break connectivity.
             b.setBlocking(false);
