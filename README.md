@@ -10,7 +10,7 @@ Android, Windows, macOS, Linux ve iOS için tek dokunuşlu, sunucusuz DPI-bypass
 
 | İşletim sistemi | Dosya | Kurulum |
 |---|---|---|
-| Windows | `OzgurNet-2.1.0-windows-x64.zip` | Çıkar, `OzgurNet.exe`'ye çift tık |
+| Windows | `OzgurNet-2.1.0-windows-installer.exe` | Tek dosya: çift tık, kurulur ve açılır |
 | macOS (Intel) | `OzgurNet-2.1.0-macos-x64.tar.gz` | Çıkar, `OzgurNet.app`'i Uygulamalar'a sürükle |
 | macOS (Apple Silicon) | `OzgurNet-2.1.0-macos-arm64.tar.gz` | Çıkar, `OzgurNet.app`'i Uygulamalar'a sürükle |
 | Linux (Debian/Ubuntu) | `OzgurNet_2.1.0_amd64.deb` | `sudo apt install ./OzgurNet_2.1.0_amd64.deb` |

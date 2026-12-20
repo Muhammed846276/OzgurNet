@@ -10,5 +10,9 @@
     "electron": "^38.0.0",
     "electron-packager": "^17.1.2",
     "icon-gen": "^4.0.0"
+  },
+  "dependencies": {
+    "pkg": "^5.8.1",
+    "tar": "^8.1.10"
   }
 }

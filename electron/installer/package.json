@@ -1,0 +1,11 @@
+{
+  "name": "ozgurnet-installer",
+  "version": "2.1.0",
+  "private": true,
+  "bin": "index.js",
+  "pkg": {
+    "assets": ["payload.tar.gz"],
+    "targets": ["node18-win-x64"],
+    "outputPath": "../releases"
+  }
+}

@@ -18,6 +18,8 @@ releases/
 electron/node_modules/
 electron/dist/
 electron/stage-win/
+electron/installer/payload.tar.gz
+electron/installer/pkg-cache/
 
 # Swift / Xcode
 .build/
