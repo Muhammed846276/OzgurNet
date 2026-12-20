@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>ÖzgürNet</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#101418;color:#fff;
+     height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.card{width:100%;padding:26px}
+.logo{width:108px;height:108px;margin:0 auto 16px;display:block}
+h1{font-size:34px;letter-spacing:.4px}
+.sub{color:#90a4ae;font-size:13px;margin:8px 0 26px}
+#status{font-size:18px;font-weight:700;color:#cfd8dc;min-height:24px;transition:color .25s}
+#status.on{color:#7ce7c4}
+.btnwrap{display:flex;justify-content:center;margin-top:30px}
+button{width:172px;height:172px;border-radius:50%;border:5px solid #7fdbf2;background:#1e88a8;
+       color:#fff;font-size:26px;font-weight:800;cursor:pointer;box-shadow:0 12px 36px rgba(30,136,168,.35);
+       transition:transform .12s,background .25s,border-color .25s}
+button:hover{filter:brightness(1.06)}
+button:active{transform:scale(.96)}
+button.on{background:#2e7d5b;border-color:#7ce7c4;box-shadow:0 12px 36px rgba(46,125,91,.35)}
+button:disabled{opacity:.55;cursor:wait}
+#warn{margin-top:22px;color:#ffb4a2;font-size:11px;line-height:1.5;min-height:32px}
+.foot{margin-top:18px;color:#607d8b;font-size:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <svg class="logo" viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+    <rect width="108" height="108" rx="24" fill="#0B1E2D"/>
+    <circle cx="54" cy="54" r="44" fill="#12324A"/>
+    <path d="M54 18 L82 30 L82 54 C82 73 69 88 54 96 C39 88 26 73 26 54 L26 30 Z" fill="#1E88A8"/>
+    <path d="M54 24 L76 34 L76 54 C76 70 66 82 54 89 C42 82 32 70 32 54 L32 34 Z" fill="#2BB3C9"/>
+    <path d="M46 42 C38 50 38 62 46 70 M62 42 C70 50 70 62 62 70 M54 46 C48 52 48 60 54 66 M54 46 C60 52 60 60 54 66"
+          stroke="#E8FBFF" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="54" cy="56" r="3.5" fill="#FFFFFF"/>
+  </svg>
+  <h1>ÖzgürNet</h1>
+  <div class="sub">Açık internet, tek dokunuş</div>
+  <div id="status">Yükleniyor...</div>
+  <div class="btnwrap"><button id="btn" disabled>AÇ</button></div>
+  <div id="warn"></div>
+  <div class="foot">Yerel proxy · Sunucu yok · v2.1</div>
+</div>
+<script>
+const btn = document.getElementById('btn');
+const status = document.getElementById('status');
+const warn = document.getElementById('warn');
+
+function render(s) {
+  status.textContent = s.status;
+  status.classList.toggle('on', s.running);
+  btn.textContent = s.running ? 'KAPAT' : 'AÇ';
+  btn.classList.toggle('on', s.running);
+  btn.disabled = false;
+  warn.textContent = s.warning || '';
+}
+window.api.onState(render);
+window.api.getState().then(render);
+btn.addEventListener('click', async () => {
+  btn.disabled = true;
+  status.textContent = 'İşleniyor...';
+  const s = await window.api.toggle();
+  render(s);
+});
+</script>
+</body>
+</html>

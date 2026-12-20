@@ -1,0 +1,14 @@
+{
+  "name": "ozgurnet",
+  "productName": "ÖzgürNet",
+  "version": "2.1.0",
+  "description": "ÖzgürNet - tek tuşlu, sunucusuz DPI-bypass uygulaması",
+  "main": "src/main.js",
+  "author": "ÖzgürNet",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-packager": "^17.1.2",
+    "icon-gen": "^4.0.0"
+  }
+}

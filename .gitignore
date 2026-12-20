@@ -11,6 +11,14 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+# Built installers are uploaded as GitHub Release assets
+releases/
+
+# Electron build workspace
+electron/node_modules/
+electron/dist/
+electron/stage-win/
+
 # Swift / Xcode
 .build/
 .swiftpm/

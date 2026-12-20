@@ -1,48 +1,37 @@
 # ÖzgürNet
 
-Android, Windows, macOS, Linux ve iOS için tek dokunuşlu, sunucusuz DPI-bypass aracı. Uzak sunucu yok; trafik cihazın içindeki yerel proxy'den geçer ve ilk paket parçalara bölünerek basit DPI engelleri zorlaştırılır.
+Android, Windows, macOS, Linux ve iOS için tek dokunuşlu, sunucusuz DPI-bypass uygulaması. Uzak sunucu yok; trafik cihazın içindeki yerel proxy'den geçer ve ilk paket parçalara bölünerek basit DPI engelleri zorlaştırılır.
 
 > Yalnızca yasal ve meşru kullanım içindir. IP gizlemez, anonymizer değildir.
 
-## Platformlar
+## İndirilebilir uygulamalar
 
-| Platform | Tek uygulama | Konum |
+**[GitHub Releases](https://github.com/Muhammed846276/OzgurNet/releases)** sayfasından işletim sistemine uygun dosyayı indir:
+
+| İşletim sistemi | Dosya | Kurulum |
 |---|---|---|
-| Android | Kurulu APK (VPN modu, AÇ/KAPAT) | [`android/`](android/) |
-| Windows | `start_windows.bat` | [`desktop/`](desktop/) |
-| macOS | `start_macos.command` | [`desktop/`](desktop/) |
-| Linux | `start_linux.sh` | [`desktop/`](desktop/) |
-| iOS | Xcode projesi (AÇ/KAPAT + Network Extension) | [`ios/`](ios/) |
+| Windows | `OzgurNet-2.1.0-windows-x64.zip` | Çıkar, `OzgurNet.exe`'ye çift tık |
+| macOS (Intel) | `OzgurNet-2.1.0-macos-x64.tar.gz` | Çıkar, `OzgurNet.app`'i Uygulamalar'a sürükle |
+| macOS (Apple Silicon) | `OzgurNet-2.1.0-macos-arm64.tar.gz` | Çıkar, `OzgurNet.app`'i Uygulamalar'a sürükle |
+| Linux (Debian/Ubuntu) | `OzgurNet_2.1.0_amd64.deb` | `sudo apt install ./OzgurNet_2.1.0_amd64.deb` |
+| Linux (genel) | `OzgurNet-2.1.0-linux-x64.tar.gz` | Çıkar, `OzgurNet`'i çalıştır |
+| Android | `OzgurNet-v1.6.apk` | Kur, AÇ/KAPAT |
 
-## Android
-VpnService ile yerel VPN. Yalnızca HTTP/HTTPS yerel proxy'den geçer, UDP/oyun trafiği etkilenmez. DNS'e dokunmaz (Özel DNS uyumlu). Tek tuş: **AÇ / KAPAT**.
-
-## Masaüstü (Windows / macOS / Linux)
-Başlatıcı dosyasına tıklayın: yerel proxy kurulur, sistem HTTP/HTTPS proxy'si ayarlanır ve tarayıcıda Android'deki gibi büyük **AÇ / KAPAT** ekranı gelir. KAPAT, önceki proxy ayarını geri yükler.
-
-```bash
-# örnek (Linux/macOS)
-./start_linux.sh
-# veya macOS
-./start_macos.command
-# Windows: start_windows.bat dosyasına çift tık
-```
-
-Kontrol adresi: `http://127.0.0.1:8081`
+Açıldığında Android'dekiyle aynı arayüz gelir: büyük **AÇ / KAPAT** düğmesi. Terminal, komut veya ayar yok. KAPAT eski proxy ayarını geri yükler.
 
 ## iOS
-Aynı arayüz + `NETunnelProviderManager` tabanlı Network Extension. Kaynak hazır; imzalı `.ipa` için Mac/Xcode/Apple Developer gerekir:
+`ios/` klasöründe tam SwiftUI + Network Extension uygulama kaynağı var. iOS'ta sistem geneli VPN çalıştırmak için Apple imzası zorunludur; bu yüzden imzalı `.ipa` buradan üretilemez. Mac'te:
 
 ```bash
 cd ios
 TEAM_ID=ABCDE12345 ./build.sh
 ```
 
-## Nasıl çalışır?
-1. Cihazda `127.0.0.1:8080` yerel proxy açılır.
-2. HTTP `CONNECT` ve HTTP istekleri bu proxy'ye gelir.
-3. Proxy hedefe bağlanır, ilk payload'u küçük parçalara bölerek gönderir.
-4. Sistem/uygulama HTTP & HTTPS proxy'si bu adrese yönlendirilir.
+## Kaynaklar
+- `android/` — Android VpnService uygulaması
+- `electron/` — Windows / macOS / Linux masaüstü uygulaması (gerçek pencere, terminal yok)
+- `ios/` — iOS uygulama kaynağı
+- `releases/` — derlenmiş dosyalar
 
 ## Lisans
 MIT
