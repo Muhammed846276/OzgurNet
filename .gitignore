@@ -1,0 +1,16 @@
+# Android build outputs
+android/build/
+*.apk
+*.idsig
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Swift
+.build/
+.swiftpm/
