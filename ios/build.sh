@@ -21,6 +21,10 @@ open(p, "w", encoding="utf-8").write(s)
 PY
 
 xcodegen generate
-open OzgurNet.xcodeproj
-echo "Xcode açıldı. Hedef: OzgurNet (bir iPhone/iSimülatör seçip Run)."
+if [[ -z "${CI:-}" ]]; then
+  open OzgurNet.xcodeproj
+  echo "Xcode açıldı. Hedef: OzgurNet (bir iPhone/iSimülatör seçip Run)."
+else
+  echo "CI modu: Xcode açılmadı, proje oluşturuldu."
+fi
 echo "Not: Gerçek cihazda VPN yetkisi için Apple Developer hesabı ve Network Extension entitlement onayı gerekir."

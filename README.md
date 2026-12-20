@@ -27,6 +27,8 @@ cd ios
 TEAM_ID=ABCDE12345 ./build.sh
 ```
 
+İmzalı IPA'yı otomatik derleyip release'e yükleyen GitHub Actions workflow'u da var: bkz. [`ios/GITHUB_ACTIONS.md`](ios/GITHUB_ACTIONS.md). Apple imza secret'ları girildiğinde **Actions → Build iOS IPA** ile çalıştırılır.
+
 ## Kaynaklar
 - `android/` — Android VpnService uygulaması
 - `electron/` — Windows / macOS / Linux masaüstü uygulaması (gerçek pencere, terminal yok)

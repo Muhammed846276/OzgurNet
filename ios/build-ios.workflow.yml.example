@@ -1,0 +1,146 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'IPA hangi release tagicine eklensin?'
+        required: true
+        default: 'v2.1.0'
+      method:
+        description: 'Dağıtım yöntemi'
+        required: true
+        default: 'ad-hoc'
+        type: choice
+        options:
+          - ad-hoc
+          - app-store
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: İmzalı IPA derle ve release'e yükle
+    runs-on: macos-latest
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      CERT_P12: ${{ secrets.IOS_SIGNING_CERT_P12_BASE64 }}
+      CERT_PW: ${{ secrets.IOS_SIGNING_CERT_PASSWORD }}
+      APP_PROFILE: ${{ secrets.IOS_APP_PROFILE_BASE64 }}
+      APP_PROFILE_NAME: ${{ secrets.IOS_APP_PROFILE_NAME }}
+      TUNNEL_PROFILE: ${{ secrets.IOS_TUNNEL_PROFILE_BASE64 }}
+      TUNNEL_PROFILE_NAME: ${{ secrets.IOS_TUNNEL_PROFILE_NAME }}
+      SIGN_IDENTITY: ${{ secrets.IOS_CODE_SIGN_IDENTITY || 'iPhone Distribution' }}
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Gerekli secret'ları kontrol et
+        shell: bash
+        run: |
+          for v in TEAM_ID CERT_P12 CERT_PW APP_PROFILE APP_PROFILE_NAME TUNNEL_PROFILE TUNNEL_PROFILE_NAME; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Eksik GitHub Secret: $v (bkz. ios/GITHUB_ACTIONS.md)"
+              exit 1
+            fi
+          done
+
+      - name: XcodeGen kur
+        run: brew install xcodegen
+
+      - name: İmza sertifikasını içe aktar
+        shell: bash
+        run: |
+          CERT="$RUNNER_TEMP/cert.p12"
+          printf '%s' "$CERT_P12" | base64 --decode > "$CERT"
+          security create-keychain -p "$CERT_PW" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "$CERT_PW" build.keychain
+          security import "$CERT" -k build.keychain -P "$CERT_PW" -T /usr/bin/codesign -A
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$CERT_PW" build.keychain
+
+      - name: Provisioning profillerini kur
+        shell: bash
+        run: |
+          PD="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PD"
+          printf '%s' "$APP_PROFILE" | base64 --decode > "$PD/ozgurnet-app.mobileprovision"
+          printf '%s' "$TUNNEL_PROFILE" | base64 --decode > "$PD/ozgurnet-tunnel.mobileprovision"
+
+      - name: Xcode projesini üret
+        shell: bash
+        run: |
+          cd ios
+          python3 - "$TEAM_ID" <<'PY'
+import sys
+p = 'project.yml'
+s = open(p, encoding='utf-8').read().replace('TEAMID', sys.argv[1])
+open(p, 'w', encoding='utf-8').write(s)
+PY
+          xcodegen generate
+
+      - name: Archive al
+        shell: bash
+        run: |
+          cd ios
+          xcodebuild \
+            -project OzgurNet.xcodeproj \
+            -scheme OzgurNet \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/OzgurNet.xcarchive" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_IDENTITY="$SIGN_IDENTITY" \
+            PROVISIONING_PROFILE_SPECIFIER="$APP_PROFILE_NAME" \
+            OzgurNetTunnel_CODE_SIGN_IDENTITY="$SIGN_IDENTITY" \
+            OzgurNetTunnel_PROVISIONING_PROFILE_SPECIFIER="$TUNNEL_PROFILE_NAME" \
+            OzgurNetCore_CODE_SIGN_IDENTITY="$SIGN_IDENTITY" \
+            clean archive
+
+      - name: exportOptions.plist oluştur
+        shell: bash
+        run: |
+          python3 - "$TEAM_ID" "$APP_PROFILE_NAME" "$TUNNEL_PROFILE_NAME" "${{ inputs.method }}" "$RUNNER_TEMP/exportOptions.plist" <<'PY'
+import sys
+from xml.sax.saxutils import escape
+team, app, tunnel, method, out = sys.argv[1:6]
+xml = f'''<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>method</key><string>{escape(method)}</string>
+<key>teamID</key><string>{escape(team)}</string>
+<key>signingStyle</key><string>manual</string>
+<key>stripSwiftSymbols</key><true/>
+<key>uploadSymbols</key><false/>
+<key>provisioningProfiles</key><dict>
+<key>com.buddyapps.ozgurnet</key><string>{escape(app)}</string>
+<key>com.buddyapps.ozgurnet.tunnel</key><string>{escape(tunnel)}</string>
+</dict>
+</dict></plist>'''
+open(out, 'w', encoding='utf-8').write(xml)
+PY
+
+      - name: IPA dışa aktar
+        shell: bash
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/OzgurNet.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/exportOptions.plist"
+          IPA=$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' | head -n 1)
+          if [ -z "$IPA" ]; then echo "::error::IPA oluşmadı"; exit 1; fi
+          cp "$IPA" "$RUNNER_TEMP/OzgurNet-2.1.0.ipa"
+          ls -lh "$RUNNER_TEMP/OzgurNet-2.1.0.ipa"
+
+      - name: Release'e yükle
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ inputs.release_tag }}" \
+            "$RUNNER_TEMP/OzgurNet-2.1.0.ipa" \
+            --repo "$GITHUB_REPOSITORY" \
+            --label "iOS" \
+            --clobber
