@@ -1,6 +1,15 @@
 # Otomatik imzalı IPA derleme
 
-`ios/build-ios.workflow.yml.example`, macOS runner üzerinde ÖzgürNet'i derleyip imzalar ve IPA'yı seçtiğin GitHub Release'e yükler.
+`ios/build-ios.workflow.yml.example`, macOS runner üzerinde ÖzgürNet'i derleyip imzalayacak ve IPA'yı seçtiğin GitHub Release'e yükleyecek workflow'ın şablonu.
+
+Buddy'nin GitHub yetkisi workflow dosyası oluşturamadığı için şablon hazır dosya olarak duruyor. Etkinleştirmek için GitHub web arayüzünde:
+
+1. Repo → **Add file → Create new file**
+2. Yol: `.github/workflows/build-ios.yml`
+3. İçerik: `ios/build-ios.workflow.yml.example` dosyasının tamamını kopyala
+4. **Commit changes**
+
+Sonrasında aşağıdaki secret'ları gir ve workflow'u çalıştır.
 
 ## 1. GitHub Secrets
 
