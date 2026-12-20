@@ -1,0 +1,59 @@
+name: OzgurNet
+
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settingGroups:
+  common:
+    DEVELOPMENT_TEAM: TEAMID
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: 2.0
+    CURRENT_PROJECT_VERSION: 7
+    IPHONEOS_DEPLOYMENT_TARGET: 16.0
+    SWIFT_VERSION: 5.9
+
+targets:
+  OzgurNetCore:
+    type: framework
+    platform: iOS
+    settings:
+      groups: [common]
+      PRODUCT_BUNDLE_IDENTIFIER: com.buddyapps.ozgurnet.core
+    sources:
+      - Sources/OzgurNetCore
+
+  OzgurNetTunnel:
+    type: app-extension
+    platform: iOS
+    settings:
+      groups: [common]
+      PRODUCT_BUNDLE_IDENTIFIER: com.buddyapps.ozgurnet.tunnel
+    sources:
+      - PacketTunnelProvider.swift
+    info:
+      path: TunnelInfo.plist
+    entitlements:
+      path: Tunnel.entitlements
+    dependencies:
+      - target: OzgurNetCore
+
+  OzgurNet:
+    type: application
+    platform: iOS
+    settings:
+      groups: [common]
+      PRODUCT_BUNDLE_IDENTIFIER: com.buddyapps.ozgurnet
+    sources:
+      - OzgurNetApp.swift
+      - ContentView.swift
+      - AppIcon.appiconset
+    info:
+      path: Info.plist
+    entitlements:
+      path: OzgurNet.entitlements
+    dependencies:
+      - target: OzgurNetCore
+    embed:
+      - target: OzgurNetTunnel

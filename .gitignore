@@ -11,6 +11,12 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Swift
+# Swift / Xcode
 .build/
 .swiftpm/
+ios/OzgurNet.xcodeproj/project.xcworkspace/
+ios/OzgurNet.xcodeproj/xcuserdata/
+ios/DerivedData/
+
+# OzgurNet runtime state
+proxy-backup.json
