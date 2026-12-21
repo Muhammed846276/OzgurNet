@@ -92,8 +92,11 @@ public class MainActivity extends Activity {
             Intent i = new Intent(this, MyVpnService.class);
             i.setAction("STOP");
             try {
-                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
-                else startService(i);
+                // Servis zaten foreground'da: normal startService() yeterli.
+                // startForegroundService() kullanmak, STOP dalı startForeground()
+                // çağırmadığı için Android 26+'ta "did not then call startForeground()"
+                // istisnasına yol açabiliyordu.
+                startService(i);
             } catch (Exception ignored) {
                 stopService(new Intent(this, MyVpnService.class));
             }
