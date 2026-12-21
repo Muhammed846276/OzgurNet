@@ -13,7 +13,15 @@ public class ProxyServer implements Runnable {
     private final Protector protector;
     private volatile boolean alive = true;
     private ServerSocket server;
-    private final ExecutorService pool = Executors.newCachedThreadPool();
+    // Sınırsız cached pool yerine sabit üst sınır: aynı anda en fazla 16 istek
+    // işlenir, 32 istek bekleyebilir; fazlası RejectedExecutionException ile
+    // kapatılır (accept döngüsü çalışmaya devam eder).
+    private static final int MAX_WORKERS = 16;
+    private static final int MAX_QUEUE = 32;
+    private final ThreadPoolExecutor pool = new ThreadPoolExecutor(
+            MAX_WORKERS, MAX_WORKERS, 30, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<Runnable>(MAX_QUEUE),
+            new ThreadPoolExecutor.AbortPolicy());
 
     public ProxyServer(int port, int split, Logger logger) {
         this(port, split, logger, null);
@@ -39,9 +47,14 @@ public class ProxyServer implements Runnable {
             server.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 128);
             while (alive) {
                 final Socket client = server.accept();
-                pool.execute(new Runnable() {
-                    @Override public void run() { handle(client); }
-                });
+                try {
+                    pool.execute(new Runnable() {
+                        @Override public void run() { handle(client); }
+                    });
+                } catch (RejectedExecutionException re) {
+                    // Kapasite doluysa bu bağlantıyı reddet, sunucuyu kapatma.
+                    try { client.close(); } catch (Exception ignored) {}
+                }
             }
         } catch (Exception e) {
             if (alive) logger.log("Hata", false, "Sunucu hatası: " + e.getMessage());
