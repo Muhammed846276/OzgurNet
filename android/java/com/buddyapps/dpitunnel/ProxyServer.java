@@ -73,7 +73,12 @@ public class ProxyServer implements Runnable {
             }
         } catch (Exception e) {
             ready.countDown();
-            if (alive) logger.log("Hata", false, "Sunucu hatası: " + e.getMessage());
+            if (alive) {
+                // Teknik detay yalnızca debug log'unda; yayına/kullanıcıya
+                // genel mesaj gönderilir (ham exception metni sızdırılmaz).
+                android.util.Log.d("OzgurNet", "Proxy sunucu hatası", e);
+                logger.log("ERROR", false, null);
+            }
         }
     }
 

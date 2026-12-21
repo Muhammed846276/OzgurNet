@@ -33,7 +33,9 @@ public class MyVpnService extends VpnService {
             startFg();
             server = new ProxyServer(port, split,
                 new ProxyServer.Logger() {
-                    @Override public void log(String status, boolean run, String msg) { broadcast(status, run, msg); }
+                    @Override public void log(String status, boolean run, String msg) {
+                        broadcast("ERROR".equals(status) ? "Hata" : status, run, msg);
+                    }
                 },
                 new ProxyServer.Protector() {
                     @Override public boolean protect(java.net.Socket s) { return MyVpnService.this.protect(s); }
@@ -69,7 +71,8 @@ public class MyVpnService extends VpnService {
             running = true;
             broadcast("Açık", true, "VPN başladı.");
         } catch (Exception e) {
-            broadcast("Hata", false, "Başlatma hatası: " + e);
+            android.util.Log.d("OzgurNet", "Başlatma hatası", e);
+            broadcast("Hata", false, "Başlatma hatası.");
             stopVpn();
         }
         return START_STICKY;
