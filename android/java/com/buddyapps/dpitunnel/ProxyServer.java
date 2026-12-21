@@ -13,6 +13,9 @@ public class ProxyServer implements Runnable {
     private final Protector protector;
     private volatile boolean alive = true;
     private ServerSocket server;
+    // establish() yalnızca proxy 127.0.0.1:port üzerinde dinlemeye başladıktan
+    // sonra çağrılmalı; aksi halde ilk istekler "connection refused" olur.
+    private final CountDownLatch ready = new CountDownLatch(1);
     // Sınırsız cached pool yerine sabit üst sınır: aynı anda en fazla 16 istek
     // işlenir, 32 istek bekleyebilir; fazlası RejectedExecutionException ile
     // kapatılır (accept döngüsü çalışmaya devam eder).
@@ -38,6 +41,17 @@ public class ProxyServer implements Runnable {
         alive = false;
         try { if (server != null) server.close(); } catch (Exception ignored) {}
         pool.shutdownNow();
+        ready.countDown();
+    }
+
+    /** Proxy'nin dinlemeye hazır olmasını bekler. */
+    public boolean awaitReady(long timeoutMs) {
+        try {
+            return ready.await(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     @Override public void run() {
@@ -45,6 +59,7 @@ public class ProxyServer implements Runnable {
             server = new ServerSocket();
             server.setReuseAddress(true);
             server.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 128);
+            ready.countDown();
             while (alive) {
                 final Socket client = server.accept();
                 try {
@@ -57,6 +72,7 @@ public class ProxyServer implements Runnable {
                 }
             }
         } catch (Exception e) {
+            ready.countDown();
             if (alive) logger.log("Hata", false, "Sunucu hatası: " + e.getMessage());
         }
     }

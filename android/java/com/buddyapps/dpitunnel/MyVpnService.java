@@ -39,6 +39,12 @@ public class MyVpnService extends VpnService {
                     @Override public boolean protect(java.net.Socket s) { return MyVpnService.this.protect(s); }
                 });
             new Thread(server, "dpi-proxy").start();
+            if (!server.awaitReady(5000)) {
+                broadcast("Hata", false, "Proxy hazırlanamadı.");
+                stopVpn();
+                stopSelf();
+                return START_NOT_STICKY;
+            }
 
             Builder b = new Builder();
             b.setSession("ÖzgürNet");
