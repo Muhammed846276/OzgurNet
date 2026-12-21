@@ -1,3 +1,26 @@
 <resources>
     <string name="app_name">ÖzgürNet</string>
+    <string name="subtitle_scope">Yalnızca HTTP(S) trafiği — tek dokunuş</string>
+
+    <string name="button_open">AÇ</string>
+    <string name="button_close">KAPAT</string>
+
+    <string name="status_opening">Açılıyor...</string>
+    <string name="status_closing">Kapatılıyor...</string>
+    <string name="status_connected">Bağlantı açık</string>
+    <string name="status_disconnected">Bağlantı kapalı</string>
+    <string name="status_on">Açık</string>
+    <string name="status_off">Kapalı</string>
+    <string name="status_error">Hata</string>
+
+    <string name="notification_channel_name">ÖzgürNet</string>
+    <string name="notification_title">ÖzgürNet açık</string>
+    <string name="notification_text">HTTP(S) proxy açık — kapatmak için dokun</string>
+
+    <string name="error_vpn_failed">VPN kurulamadı.</string>
+    <string name="error_start_failed">Başlatma hatası.</string>
+    <string name="error_proxy_timeout">Proxy hazırlanamadı.</string>
+    <string name="error_server">Sunucu hatası.</string>
+    <string name="log_vpn_started">VPN başladı.</string>
+    <string name="log_vpn_stopped">VPN durduruldu.</string>
 </resources>

@@ -34,7 +34,8 @@ public class MyVpnService extends VpnService {
             server = new ProxyServer(port, split,
                 new ProxyServer.Logger() {
                     @Override public void log(String status, boolean run, String msg) {
-                        broadcast("ERROR".equals(status) ? "Hata" : status, run, msg);
+                        broadcast("ERROR".equals(status) ? getString(R.string.status_error) : status,
+                                run, "ERROR".equals(status) ? getString(R.string.error_server) : msg);
                     }
                 },
                 new ProxyServer.Protector() {
@@ -42,14 +43,14 @@ public class MyVpnService extends VpnService {
                 });
             new Thread(server, "dpi-proxy").start();
             if (!server.awaitReady(5000)) {
-                broadcast("Hata", false, "Proxy hazırlanamadı.");
+                broadcast(getString(R.string.status_error), false, getString(R.string.error_proxy_timeout));
                 stopVpn();
                 stopSelf();
                 return START_NOT_STICKY;
             }
 
             Builder b = new Builder();
-            b.setSession("ÖzgürNet");
+            b.setSession(getString(R.string.app_name));
             // establish() requires at least one VPN address.
             b.addAddress("10.1.10.1", 32);
             // No hardcoded route/MTU: the same setup must work on every device.
@@ -64,15 +65,15 @@ public class MyVpnService extends VpnService {
             try { b.addDisallowedApplication(getPackageName()); } catch (Exception ignored) {}
             vpnInterface = b.establish();
             if (vpnInterface == null) {
-                broadcast("Kapalı", false, "VPN kurulamadı.");
+                broadcast(getString(R.string.status_off), false, getString(R.string.error_vpn_failed));
                 stopSelf();
                 return START_NOT_STICKY;
             }
             running = true;
-            broadcast("Açık", true, "VPN başladı.");
+            broadcast(getString(R.string.status_on), true, getString(R.string.log_vpn_started));
         } catch (Exception e) {
             android.util.Log.d("OzgurNet", "Başlatma hatası", e);
-            broadcast("Hata", false, "Başlatma hatası.");
+            broadcast(getString(R.string.status_error), false, getString(R.string.error_start_failed));
             stopVpn();
         }
         return START_STICKY;
@@ -81,7 +82,7 @@ public class MyVpnService extends VpnService {
     private void startFg() {
         String ch = "dpitunnel";
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel nc = new NotificationChannel(ch, "ÖzgürNet", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel nc = new NotificationChannel(ch, getString(R.string.notification_channel_name), NotificationManager.IMPORTANCE_LOW);
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(nc);
         }
@@ -89,8 +90,8 @@ public class MyVpnService extends VpnService {
         PendingIntent content = PendingIntent.getActivity(this, 0, pi,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(this, ch)
-                .setContentTitle("ÖzgürNet açık")
-                .setContentText("Korumayı kapatmak için dokun")
+                .setContentTitle(getString(R.string.notification_title))
+                .setContentText(getString(R.string.notification_text))
                 .setSmallIcon(android.R.drawable.ic_menu_send)
                 .setContentIntent(content)
                 .setOngoing(true)
@@ -114,7 +115,7 @@ public class MyVpnService extends VpnService {
             try { vpnInterface.close(); } catch (Exception ignored) {}
             vpnInterface = null;
         }
-        broadcast("Kapalı", false, "VPN durduruldu.");
+        broadcast(getString(R.string.status_off), false, getString(R.string.log_vpn_stopped));
     }
 
     @Override public void onDestroy() {

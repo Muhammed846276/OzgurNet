@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(this);
-        title.setText("ÖzgürNet");
+        title.setText(getString(R.string.app_name));
         title.setTextSize(34);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.WHITE);
@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("Yalnızca HTTP(S) trafiği — tek dokunuş");
+        subtitle.setText(getString(R.string.subtitle_scope));
         subtitle.setTextSize(14);
         subtitle.setTextColor(Color.parseColor("#B0BEC5"));
         subtitle.setGravity(Gravity.CENTER);
@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
         root.addView(status);
 
         btn = new Button(this);
-        btn.setText("AÇ");
+        btn.setText(getString(R.string.button_open));
         btn.setTextSize(22);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
         btn.setTextColor(Color.WHITE);
@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         askNotif();
-        setStatus(MyVpnService.running ? "Açık" : "Kapalı", MyVpnService.running);
+        setStatus(getString(MyVpnService.running ? R.string.status_on : R.string.status_off), MyVpnService.running);
     }
 
     private void askNotif() {
@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
             // çağırmadığı için Android 26+'ta "did not then call startForeground()"
             // istisnasına yol açabiliyordu.
             startService(i);
-            setStatus("Kapatılıyor...", false);
+            setStatus(getString(R.string.status_closing), false);
         } else {
             Intent prep = VpnService.prepare(this);
             if (prep != null) {
@@ -113,7 +113,7 @@ public class MainActivity extends Activity {
             if (res == RESULT_OK) {
                 startVpn();
             } else {
-                setStatus("Kapalı", false);
+                setStatus(getString(R.string.status_off), false);
             }
         }
     }
@@ -124,14 +124,14 @@ public class MainActivity extends Activity {
         i.putExtra("split", 1);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
         else startService(i);
-        setStatus("Açılıyor...", false);
+        setStatus(getString(R.string.status_opening), false);
     }
 
     private void setStatus(String s, boolean running) {
-        status.setText(running ? "Bağlantı açık" : "Bağlantı kapalı");
-        if ("Açılıyor...".equals(s) || "Kapatılıyor...".equals(s)) status.setText(s);
+        status.setText(getString(running ? R.string.status_connected : R.string.status_disconnected));
+        if (getString(R.string.status_opening).equals(s) || getString(R.string.status_closing).equals(s)) status.setText(s);
         status.setTextColor(running ? Color.parseColor("#7CE7C4") : Color.parseColor("#CFD8DC"));
-        btn.setText(running ? "KAPAT" : "AÇ");
+        btn.setText(getString(running ? R.string.button_close : R.string.button_open));
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
         bg.setColor(running ? Color.parseColor("#2E7D5B") : Color.parseColor("#1E88A8"));
@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         IntentFilter f = new IntentFilter("com.buddyapps.dpitunnel.STATUS");
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(recv, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(recv, f);
-        setStatus(MyVpnService.running ? "Açık" : "Kapalı", MyVpnService.running);
+        setStatus(getString(MyVpnService.running ? R.string.status_on : R.string.status_off), MyVpnService.running);
     }
 
     @Override protected void onPause() {
