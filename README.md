@@ -24,5 +24,11 @@ Açıldığında Android'dekiyle aynı arayüz gelir: büyük **AÇ / KAPAT** d�
 - `electron/` — Windows / macOS / Linux masaüstü uygulaması (gerçek pencere, terminal yok)
 - `releases/` — derlenmiş dosyalar
 
+## Android / Play Store notu
+
+`FOREGROUND_SERVICE_SPECIAL_USE` ve `foregroundServiceType="specialUse"` korunuyor: hedef SDK 36'da foreground servis türü zorunlu ve Android'de VPN için ayrı bir tür yok. `systemExempted` sistem uygulamaları/özel entegrasyonlar için ayrıldığından bu uygulama için uygun değil.
+
+Play Store'a yüklerken **Policy › App content › Foreground service types** sayfasında `specialUse` türünü beyan et ve manifest'teki `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` gerekçesini gir; aksi halde başvuru reddedilebilir.
+
 ## Lisans
 MIT

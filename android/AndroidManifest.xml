@@ -21,7 +21,7 @@
                 <action android:name="android.net.VpnService" />
             </intent-filter>
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Local DPI bypass VPN" />
+                android:value="Local HTTP(S) proxy for DPI bypass, started by a single user tap; no IP packets are tunnelled and no remote server is used" />
         </service>
     </application>
 </manifest>
