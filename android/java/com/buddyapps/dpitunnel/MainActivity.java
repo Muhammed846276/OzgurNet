@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("Açık internet, tek dokunuş");
+        subtitle.setText("Yalnızca HTTP(S) trafiği — tek dokunuş");
         subtitle.setTextSize(14);
         subtitle.setTextColor(Color.parseColor("#B0BEC5"));
         subtitle.setGravity(Gravity.CENTER);
