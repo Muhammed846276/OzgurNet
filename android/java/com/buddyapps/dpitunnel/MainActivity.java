@@ -91,15 +91,11 @@ public class MainActivity extends Activity {
         if (MyVpnService.running) {
             Intent i = new Intent(this, MyVpnService.class);
             i.setAction("STOP");
-            try {
-                // Servis zaten foreground'da: normal startService() yeterli.
-                // startForegroundService() kullanmak, STOP dalı startForeground()
-                // çağırmadığı için Android 26+'ta "did not then call startForeground()"
-                // istisnasına yol açabiliyordu.
-                startService(i);
-            } catch (Exception ignored) {
-                stopService(new Intent(this, MyVpnService.class));
-            }
+            // Servis zaten foreground'da: normal startService() yeterli.
+            // startForegroundService() kullanmak, STOP dalı startForeground()
+            // çağırmadığı için Android 26+'ta "did not then call startForeground()"
+            // istisnasına yol açabiliyordu.
+            startService(i);
             setStatus("Kapatılıyor...", false);
         } else {
             Intent prep = VpnService.prepare(this);
