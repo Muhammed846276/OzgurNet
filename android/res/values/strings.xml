@@ -17,6 +17,13 @@
     <string name="notification_title">ÖzgürNet açık</string>
     <string name="notification_text">HTTP(S) proxy açık — kapatmak için dokun</string>
 
+    <string name="update_channel_name">Güncellemeler</string>
+    <string name="update_channel_desc">ÖzgürNet için yeni sürüm bildirimleri</string>
+    <string name="update_title">ÖzgürNet güncellemesi hazır</string>
+    <string name="update_text">Yeni sürüm: %1$s — indirmek için dokun</string>
+    <string name="update_banner">Yeni sürüm var: %1$s</string>
+    <string name="update_action">Güncelle</string>
+
     <string name="error_vpn_failed">VPN kurulamadı.</string>
     <string name="error_start_failed">Başlatma hatası.</string>
     <string name="error_proxy_timeout">Proxy hazırlanamadı.</string>

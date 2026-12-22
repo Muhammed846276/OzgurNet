@@ -19,7 +19,9 @@ Android, Windows, macOS ve Linux için tek dokunuşlu, sunucusuz DPI-bypass uygu
 
 Masaüstü uygulamasında büyük **AÇ / KAPAT** düğmesi vardır; terminal, komut veya ayar yoktur ve KAPAT eski proxy ayarını geri yükler.
 
-Android uygulamasında ortada dönen güç logosu bulunur: kapalıyken yeşil/yukarı, açıkken kırmızı/aşağı döner; tek dokunuşla açılır ve kapanır. Ayrıca **Hızlı Ayarlar** panelinden ekleyebileceğin tek dokunuşlu `ÖzgürNet` kutucuğu vardır.
+Android uygulamasında ortada cam/su damlası efektli dönen güç logosu bulunur: kapalıyken yeşil/yukarı, açıkken kırmızı/aşağı döner ve dokununca dalga yayılır; tek dokunuşla açılır ve kapanır. Ayrıca **Hızlı Ayarlar** panelinden ekleyebileceğin tek dokunuşlu `ÖzgürNet` kutucuğu vardır.
+
+Yeni sürüm yayınlandığında uygulama 6 saatte bir arka planda kontrol eder ve ekrana bildirim + uygulama içi şerit düşürür; **Güncelle** ile APK tek dokunuşla iner, Android bitince yüklemeyi sunar (sessiz otomatik kurulum Android'in izin kuralları gereği yapılamaz).
 
 ## Kaynaklar
 - `android/` — Android VpnService uygulaması

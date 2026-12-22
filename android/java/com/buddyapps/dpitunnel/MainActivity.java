@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -13,6 +14,8 @@ import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -20,7 +23,10 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private static final int REQ_VPN = 100;
     private TextView status;
+    private WaterDropView drop;
     private ImageView logo;
+    private LinearLayout updateBar;
+    private TextView updateLabel;
 
     private final BroadcastReceiver recv = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -34,7 +40,9 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.parseColor("#101418"));
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#131B22"), Color.parseColor("#101418")});
+        root.setBackground(bg);
         int pad = dp(24);
         root.setPadding(pad, pad, pad, pad);
 
@@ -54,6 +62,64 @@ public class MainActivity extends Activity {
         subtitle.setPadding(0, dp(6), 0, dp(10));
         root.addView(subtitle);
 
+        // Yeni sürüm geldiğinde ekranda beliren ince cam şerit
+        updateBar = new LinearLayout(this);
+        updateBar.setOrientation(LinearLayout.HORIZONTAL);
+        updateBar.setGravity(Gravity.CENTER_VERTICAL);
+        updateBar.setPadding(dp(14), dp(10), dp(10), dp(10));
+        GradientDrawable barBg = new GradientDrawable();
+        barBg.setShape(GradientDrawable.RECTANGLE);
+        barBg.setCornerRadius(dp(18));
+        barBg.setColor(Color.parseColor("#22323E"));
+        barBg.setStroke(dp(1), Color.parseColor("#4A6575"));
+        updateBar.setBackground(barBg);
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        barLp.topMargin = dp(4);
+        barLp.bottomMargin = dp(8);
+        updateBar.setVisibility(View.GONE);
+        root.addView(updateBar, barLp);
+
+        updateLabel = new TextView(this);
+        updateLabel.setTextSize(13);
+        updateLabel.setTextColor(Color.parseColor("#E8FBFF"));
+        LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        updateBar.addView(updateLabel, lblLp);
+
+        Button updateBtn = new Button(this);
+        updateBtn.setText(getString(R.string.update_action));
+        updateBtn.setTextSize(12);
+        updateBtn.setAllCaps(false);
+        updateBtn.setTextColor(Color.WHITE);
+        updateBtn.setBackgroundColor(Color.parseColor("#2E7D5B"));
+        updateBtn.setPadding(dp(12), dp(4), dp(12), dp(4));
+        updateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                SharedPreferences p = UpdateChecker.prefs(MainActivity.this);
+                UpdateChecker.download(MainActivity.this,
+                        p.getString("pending_tag", ""), p.getString("pending_url", ""));
+                p.edit().remove("pending_tag").remove("pending_url").apply();
+                updateBar.setVisibility(View.GONE);
+            }
+        });
+        updateBar.addView(updateBtn);
+
+        Button dismissBtn = new Button(this);
+        dismissBtn.setText("×");
+        dismissBtn.setTextSize(16);
+        dismissBtn.setTextColor(Color.parseColor("#B0BEC5"));
+        dismissBtn.setBackgroundColor(Color.TRANSPARENT);
+        dismissBtn.setPadding(dp(8), dp(4), dp(4), dp(4));
+        dismissBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                UpdateChecker.prefs(MainActivity.this).edit()
+                        .remove("pending_key").remove("pending_tag").remove("pending_url").apply();
+                updateBar.setVisibility(View.GONE);
+            }
+        });
+        updateBar.addView(dismissBtn);
+
         status = new TextView(this);
         status.setTextSize(18);
         status.setTypeface(Typeface.DEFAULT_BOLD);
@@ -61,20 +127,32 @@ public class MainActivity extends Activity {
         status.setPadding(0, dp(10), 0, dp(32));
         root.addView(status);
 
+        // Su damlası küresi + ortadaki dönen güç logosu
+        LinearLayout orb = new LinearLayout(this);
+        orb.setGravity(Gravity.CENTER);
+        drop = new WaterDropView(this);
         logo = new ImageView(this);
         logo.setImageResource(R.drawable.ic_power);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setPadding(dp(48), dp(48), dp(48), dp(48));
-        logo.setOnClickListener(new android.view.View.OnClickListener() {
-            @Override public void onClick(android.view.View v) { toggle(); }
+        int size = dp(220);
+        LinearLayout.LayoutParams orbLp = new LinearLayout.LayoutParams(size, size);
+        orbLp.gravity = Gravity.CENTER;
+        orb.addView(drop, new LinearLayout.LayoutParams(size, size));
+        orb.addView(logo, new LinearLayout.LayoutParams(size, size));
+        orb.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { toggle(); }
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), dp(220));
-        lp.gravity = Gravity.CENTER;
-        root.addView(logo, lp);
+        root.addView(orb, orbLp);
 
         setContentView(root);
         askNotif();
         setStatus(getString(MyVpnService.running ? R.string.status_on : R.string.status_off), MyVpnService.running);
+
+        // Güncelleme kontrolünü kur ve açılışta (6 saatte bir) çalıştır
+        UpdateChecker.schedule(this);
+        UpdateChecker.check(this, null);
+        showPendingUpdate(getIntent());
 
         // Hızlı Ayarlar kutucuğundan gelildiyse VPN iznini hemen iste/başlat.
         if (getIntent() != null && getIntent().getBooleanExtra("prepare", false)) {
@@ -82,6 +160,21 @@ public class MainActivity extends Activity {
             if (prep != null) startActivityForResult(prep, REQ_VPN);
             else startVpn();
         }
+    }
+
+    private void showPendingUpdate(Intent intent) {
+        SharedPreferences p = UpdateChecker.prefs(this);
+        String tag = intent != null ? intent.getStringExtra(UpdateChecker.EXTRA_TAG) : null;
+        String url = intent != null ? intent.getStringExtra(UpdateChecker.EXTRA_URL) : null;
+        if (tag != null && url != null) {
+            p.edit().putString("pending_tag", tag).putString("pending_url", url).apply();
+        } else {
+            tag = p.getString("pending_tag", "");
+            url = p.getString("pending_url", "");
+        }
+        if (tag == null || tag.isEmpty() || url == null || url.isEmpty()) return;
+        updateLabel.setText(getString(R.string.update_banner, tag));
+        updateBar.setVisibility(View.VISIBLE);
     }
 
     private void askNotif() {
@@ -138,13 +231,8 @@ public class MainActivity extends Activity {
         status.setTextColor(Color.parseColor(running ? "#FF8A80" : "#7CE7C4"));
         logo.setContentDescription(getString(running ? R.string.button_close : R.string.button_open));
 
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(Color.parseColor(running ? "#C62828" : "#2E7D5B"));
-        bg.setStroke(dp(6), Color.parseColor(running ? "#FF8A80" : "#7CE7C4"));
-        logo.setBackground(bg);
-
-        // Kapalıyken yukarı, açıkken aşağı dönük; basınca yumuşak geçiş.
+        // Su damlası rengi değişir, dalga yayılır; güç ikonu 180° döner.
+        drop.setActive(running);
         logo.animate().rotation(running ? 180f : 0f).setDuration(450).start();
     }
 
@@ -154,11 +242,18 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(recv, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(recv, f);
         setStatus(getString(MyVpnService.running ? R.string.status_on : R.string.status_off), MyVpnService.running);
+        showPendingUpdate(getIntent());
     }
 
     @Override protected void onPause() {
         super.onPause();
         try { unregisterReceiver(recv); } catch (Exception ignored) {}
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        showPendingUpdate(intent);
     }
 
     private int dp(int v) {
