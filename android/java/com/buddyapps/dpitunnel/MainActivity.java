@@ -13,14 +13,14 @@ import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
     private static final int REQ_VPN = 100;
     private TextView status;
-    private Button btn;
+    private ImageView logo;
 
     private final BroadcastReceiver recv = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -61,22 +61,27 @@ public class MainActivity extends Activity {
         status.setPadding(0, dp(10), 0, dp(32));
         root.addView(status);
 
-        btn = new Button(this);
-        btn.setText(getString(R.string.button_open));
-        btn.setTextSize(22);
-        btn.setTypeface(Typeface.DEFAULT_BOLD);
-        btn.setTextColor(Color.WHITE);
-        btn.setPadding(dp(40), dp(20), dp(40), dp(20));
-        btn.setOnClickListener(new android.view.View.OnClickListener() {
+        logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_power);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setPadding(dp(48), dp(48), dp(48), dp(48));
+        logo.setOnClickListener(new android.view.View.OnClickListener() {
             @Override public void onClick(android.view.View v) { toggle(); }
         });
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(220), dp(220));
-        bp.gravity = Gravity.CENTER;
-        root.addView(btn, bp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), dp(220));
+        lp.gravity = Gravity.CENTER;
+        root.addView(logo, lp);
 
         setContentView(root);
         askNotif();
         setStatus(getString(MyVpnService.running ? R.string.status_on : R.string.status_off), MyVpnService.running);
+
+        // Hızlı Ayarlar kutucuğundan gelildiyse VPN iznini hemen iste/başlat.
+        if (getIntent() != null && getIntent().getBooleanExtra("prepare", false)) {
+            Intent prep = VpnService.prepare(this);
+            if (prep != null) startActivityForResult(prep, REQ_VPN);
+            else startVpn();
+        }
     }
 
     private void askNotif() {
@@ -130,13 +135,17 @@ public class MainActivity extends Activity {
     private void setStatus(String s, boolean running) {
         status.setText(getString(running ? R.string.status_connected : R.string.status_disconnected));
         if (getString(R.string.status_opening).equals(s) || getString(R.string.status_closing).equals(s)) status.setText(s);
-        status.setTextColor(running ? Color.parseColor("#7CE7C4") : Color.parseColor("#CFD8DC"));
-        btn.setText(getString(running ? R.string.button_close : R.string.button_open));
+        status.setTextColor(Color.parseColor(running ? "#FF8A80" : "#7CE7C4"));
+        logo.setContentDescription(getString(running ? R.string.button_close : R.string.button_open));
+
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(running ? Color.parseColor("#2E7D5B") : Color.parseColor("#1E88A8"));
-        bg.setStroke(dp(6), Color.parseColor(running ? "#7CE7C4" : "#7FDBF2"));
-        btn.setBackground(bg);
+        bg.setColor(Color.parseColor(running ? "#C62828" : "#2E7D5B"));
+        bg.setStroke(dp(6), Color.parseColor(running ? "#FF8A80" : "#7CE7C4"));
+        logo.setBackground(bg);
+
+        // Kapalıyken yukarı, açıkken aşağı dönük; basınca yumuşak geçiş.
+        logo.animate().rotation(running ? 180f : 0f).setDuration(450).start();
     }
 
     @Override protected void onResume() {

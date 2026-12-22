@@ -17,7 +17,9 @@ Android, Windows, macOS ve Linux için tek dokunuşlu, sunucusuz DPI-bypass uygu
 | Linux (genel) | `OzgurNet-2.1.0-linux-x64.tar.gz` | Çıkar, `OzgurNet`'i çalıştır |
 | Android | `OzgurNet-2.1.0.apk` | Kur, AÇ/KAPAT |
 
-Açıldığında Android'dekiyle aynı arayüz gelir: büyük **AÇ / KAPAT** düğmesi. Terminal, komut veya ayar yok. KAPAT eski proxy ayarını geri yükler.
+Masaüstü uygulamasında büyük **AÇ / KAPAT** düğmesi vardır; terminal, komut veya ayar yoktur ve KAPAT eski proxy ayarını geri yükler.
+
+Android uygulamasında ortada dönen güç logosu bulunur: kapalıyken yeşil/yukarı, açıkken kırmızı/aşağı döner; tek dokunuşla açılır ve kapanır. Ayrıca **Hızlı Ayarlar** panelinden ekleyebileceğin tek dokunuşlu `ÖzgürNet` kutucuğu vardır.
 
 ## Kaynaklar
 - `android/` — Android VpnService uygulaması
