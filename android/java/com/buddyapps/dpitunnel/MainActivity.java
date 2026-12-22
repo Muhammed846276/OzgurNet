@@ -16,6 +16,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -127,23 +128,21 @@ public class MainActivity extends Activity {
         status.setPadding(0, dp(10), 0, dp(32));
         root.addView(status);
 
-        // Su damlası küresi + ortadaki dönen güç logosu
-        LinearLayout orb = new LinearLayout(this);
-        orb.setGravity(Gravity.CENTER);
+        // Su damlası küresi + tam ortasında dönen güç logosu (üst üste, ortalanmış)
+        FrameLayout orb = new FrameLayout(this);
         drop = new WaterDropView(this);
         logo = new ImageView(this);
         logo.setImageResource(R.drawable.ic_power);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setPadding(dp(48), dp(48), dp(48), dp(48));
         int size = dp(220);
-        LinearLayout.LayoutParams orbLp = new LinearLayout.LayoutParams(size, size);
-        orbLp.gravity = Gravity.CENTER;
-        orb.addView(drop, new LinearLayout.LayoutParams(size, size));
-        orb.addView(logo, new LinearLayout.LayoutParams(size, size));
+        FrameLayout.LayoutParams orbLp = new FrameLayout.LayoutParams(size, size, Gravity.CENTER);
+        orb.addView(drop, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        orb.addView(logo, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
         orb.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggle(); }
         });
-        root.addView(orb, orbLp);
+        root.addView(orb, new LinearLayout.LayoutParams(size, size));
 
         setContentView(root);
         askNotif();
