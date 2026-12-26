@@ -3,24 +3,46 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- background -->
-    <path android:fillColor="#0B1E2D" android:pathData="M0,0h108v108h-108z"/>
-    <path android:fillColor="#12324A" android:pathData="M54,54m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0"/>
-    <!-- shield -->
-    <path android:fillColor="#1E88A8" android:pathData="M54,18 L82,30 L82,54 C82,73 69,88 54,96 C39,88 26,73 26,54 L26,30 Z"/>
-    <path android:fillColor="#2BB3C9" android:pathData="M54,24 L76,34 L76,54 C76,70 66,82 54,89 C42,82 32,70 32,54 L32,34 Z"/>
-    <!-- signal waves -->
-    <path android:fillColor="#00000000" android:strokeColor="#E8FBFF" android:strokeWidth="3.2"
+    <!-- Arka plan -->
+    <path android:fillColor="#0D1821" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#142736" android:pathData="M54,54m-46,0a46,46 0,1 1,92 0a46,46 0,1 1,-92 0"/>
+    <path android:fillColor="#183245" android:pathData="M54,54m-38,0a38,38 0,1 1,76 0a38,38 0,1 1,-76 0"/>
+
+    <!-- Dış halka (açık halka = özgür geçiş) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2ED8C4"
+        android:strokeWidth="6.2"
         android:strokeLineCap="round"
-        android:pathData="M54,66 C48,60 48,52 54,46"/>
-    <path android:fillColor="#00000000" android:strokeColor="#E8FBFF" android:strokeWidth="3.2"
+        android:pathData="M72.8,38.2 A24,24 0 1 0 72.8,69.8"/>
+    <!-- İç parlama halkası -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8CF7EA"
+        android:strokeWidth="2.2"
         android:strokeLineCap="round"
-        android:pathData="M54,66 C60,60 60,52 54,46"/>
-    <path android:fillColor="#00000000" android:strokeColor="#B2EBF2" android:strokeWidth="2.8"
+        android:pathData="M69.5,42.1 A18.5,18.5 0 1 0 69.5,65.9"/>
+
+    <!-- Sağdaki geçiş oku (DPI engelini aşan akış) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E9FFFC"
+        android:strokeWidth="4.2"
         android:strokeLineCap="round"
-        android:pathData="M46,70 C38,62 38,50 46,42"/>
-    <path android:fillColor="#00000000" android:strokeColor="#B2EBF2" android:strokeWidth="2.8"
+        android:strokeLineJoin="round"
+        android:pathData="M45,54 L74,54"/>
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E9FFFC"
+        android:strokeWidth="4.2"
         android:strokeLineCap="round"
-        android:pathData="M62,70 C70,62 70,50 62,42"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M54,60m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0"/>
+        android:strokeLineJoin="round"
+        android:pathData="M66,45 L75,54 L66,63"/>
+
+    <!-- Merkez nokta / sinyal çekirdeği -->
+    <path android:fillColor="#3BE7D3" android:pathData="M45,54m-5.2,0a5.2,5.2 0,1 1,10.4 0a5.2,5.2 0,1 1,-10.4 0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M45,54m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0"/>
+
+    <!-- Üst sağ küçük kıvılcım -->
+    <path android:fillColor="#7FF3E5" android:pathData="M79,31m-2.4,0a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0"/>
 </vector>
